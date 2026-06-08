@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>GAME ARCADE</title>
+
+<style>
+
+/* =========================
+   BODY
+========================= */
+
+body{
+    margin:0;
+    padding:0;
+    overflow-x:hidden;
+    font-family:Arial,sans-serif;
+    background:linear-gradient(to bottom,#0f172a,#1e293b);
+    color:white;
+    text-align:center;
+}
+
+/* =========================
+   BACKGROUND BINTANG
+========================= */
+
+.background-stars{
+    position:fixed;
+    width:100%;
+    height:100%;
+    top:0;
+    left:0;
+    z-index:-1;
+}
+
+.star{
+    position:absolute;
+    width:3px;
+    height:3px;
+    background:white;
+    border-radius:50%;
+    animation:moveStar linear infinite;
+}
+
+@keyframes moveStar{
+
+    from{
+        transform:translateY(-100vh);
+    }
+
+    to{
+        transform:translateY(100vh);
+    }
+}
+
+/* =========================
+   CONTAINER
+========================= */
+
+.container{
+    padding:20px;
+}
+
+h1{
+    font-size:50px;
+    color:#38bdf8;
+    text-shadow:0 0 20px #38bdf8;
+}
+
+.subtitle{
+    font-size:20px;
+    margin-bottom:20px;
+}
+
+/* =========================
+   INFO CARD
+========================= */
+
+.top-info{
+    display:flex;
+    justify-content:center;
+    gap:15px;
+    flex-wrap:wrap;
+    margin-bottom:30px;
+}
+
+.card{
+    background:rgba(255,255,255,0.1);
+    padding:15px 25px;
+    border-radius:15px;
+    backdrop-filter:blur(5px);
+    box-shadow:0 0 10px rgba(255,255,255,0.2);
+    font-size:20px;
+}
+
+/* =========================
+   GAME AREA
+========================= */
+
+#game-area{
+    display:flex;
+    justify-content:center;
+    flex-wrap:wrap;
+    gap:15px;
+    min-height:120px;
+    margin-top:40px;
+}
+
+.number{
+    width:80px;
+    height:80px;
+    background:#2563eb;
+    border-radius:20px;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    font-size:30px;
+    font-weight:bold;
+    cursor:pointer;
+    transition:0.3s;
+    user-select:none;
+    box-shadow:0 0 15px rgba(37,99,235,0.7);
+}
+
+.number:hover{
+    transform:scale(1.1);
+    background:#3b82f6;
+}
+
+.selected{
+    background:#22c55e !important;
+    transform:scale(1.15);
+}
+
+/* =========================
+   BUTTON
+========================= */
+
+button{
+    margin-top:30px;
+    padding:15px 35px;
+    border:none;
+    border-radius:15px;
+    background:#f59e0b;
+    color:white;
+    font-size:20px;
+    font-weight:bold;
+    cursor:pointer;
+    transition:0.3s;
+}
+
+button:hover{
+    transform:scale(1.05);
+    background:#fbbf24;
+}
+
+/* =========================
+   RESULT
+========================= */
+
+#result{
+    margin-top:25px;
+    font-size:30px;
+    font-weight:bold;
+}
+
+#restartBtn{
+    display:none;
+    background:#ef4444;
+}
+
+/* =========================
+   LABIRIN
+========================= */
+
+#mazeCanvas{
+    background:black;
+    border:4px solid cyan;
+    border-radius:20px;
+    box-shadow:0 0 20px cyan;
+    margin-top:20px;
+}
+
+/* =========================
+   MARIO
+========================= */
+
+#mario{
+    position:fixed;
+    bottom:20px;
+    left:-120px;
+    width:100px;
+    animation:marioRun 12s linear infinite;
+    z-index:10;
+}
+
+@keyframes marioRun{
+
+    0%{
+        left:-120px;
+        transform:scaleX(1);
+    }
+
+    45%{
+        left:100%;
+        transform:scaleX(1);
+    }
+
+    50%{
+        left:100%;
+        transform:scaleX(-1);
+    }
+
+    95%{
+        left:-120px;
+        transform:scaleX(-1);
+    }
+
+    100%{
+        left:-120px;
+        transform:scaleX(1);
+    }
+}
+
+/* =========================
+   COIN
+========================= */
+
+.coin{
+    position:absolute;
+    width:40px;
+    animation:coinFloat 3s linear infinite;
+}
+
+@keyframes coinFloat{
+
+    0%{
+        transform:translateY(0px)
+        rotateY(0deg);
+    }
+
+    50%{
+        transform:translateY(-20px)
+        rotateY(180deg);
+    }
+
+    100%{
+        transform:translateY(0px)
+        rotateY(360deg);
+    }
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- BINTANG -->
+<div class="background-stars" id="stars"></div>
+
+<!-- MARIO -->
+<img id="mario"
+src="https://i.imgur.com/9Xn4F6M.gif">
+
+<!-- COIN -->
+<img class="coin"
+src="https://cdn-icons-png.flaticon.com/512/2583/2583344.png"
+style="top:120px;left:10%;">
+
+<img class="coin"
+src="https://cdn-icons-png.flaticon.com/512/2583/2583344.png"
+style="top:220px;left:80%;animation-delay:1s;">
+
+<!-- CONTAINER -->
+<div class="container">
+
+<h1>🎮 GAME ARCADE</h1>
+
+<p class="subtitle">
+Urutkan angka dari kecil ke besar!
+</p>
+
+<!-- INFO -->
+<div class="top-info">
+
+<div class="card">
+⭐ Score :
+<span id="score">0</span>
+</div>
+
+<div class="card">
+❤️ Nyawa :
+<span id="lives">3</span>
+</div>
+
+<div class="card">
+🔥 Level :
+<span id="level">1</span>
+</div>
+
+<div class="card">
+⏳ Waktu :
+<span id="timer">30</span>
+</div>
+
+</div>
+
+<!-- GAME SORTING -->
+<div id="game-area"></div>
+
+<button id="checkBtn">
+CEK URUTAN
+</button>
+
+<p id="result"></p>
+
+<button id="restartBtn">
+MAIN LAGI
+</button>
+
+<!-- =========================
+     LABIRIN
+========================= -->
+
+<h2 style="margin-top:70px;">
+🧩 MINI GAME LABIRIN
+</h2>
+
+<p>
+Gunakan tombol
+<b>W A S D</b>
+untuk keluar dari labirin
+</p>
+
+<canvas id="mazeCanvas"
+width="500"
+height="500"></canvas>
+
+</div>
+
+<script>
+
+/* =========================
+   ELEMENT
+========================= */
+
+const gameArea =
+document.getElementById("game-area");
+
+const checkBtn =
+document.getElementById("checkBtn");
+
+const result =
+document.getElementById("result");
+
+const scoreText =
+document.getElementById("score");
+
+const livesText =
+document.getElementById("lives");
+
+const levelText =
+document.getElementById("level");
+
+const timerText =
+document.getElementById("timer");
+
+const restartBtn =
+document.getElementById("restartBtn");
+
+/* =========================
+   DATA GAME
+========================= */
+
+let score = 0;
+let lives = 3;
+let level = 1;
+let timer = 30;
+
+let selectedNumbers = [];
+let randomNumbers = [];
+
+let countdown;
+
+/* =========================
+   BACKGROUND BINTANG
+========================= */
+
+const stars =
+document.getElementById("stars");
+
+for(let i=0;i<120;i++){
+
+    const star =
+    document.createElement("div");
+
+    star.classList.add("star");
+
+    star.style.left =
+    Math.random()*100 + "%";
+
+    star.style.animationDuration =
+    (Math.random()*5 + 3) + "s";
+
+    star.style.opacity =
+    Math.random();
+
+    stars.appendChild(star);
+}
+
+/* =========================
+   GENERATE ANGKA
+========================= */
+
+function generateNumbers(){
+
+    gameArea.innerHTML = "";
+
+    selectedNumbers = [];
+    randomNumbers = [];
+
+    let jumlah = level + 4;
+
+    for(let i=0;i<jumlah;i++){
+
+        let angka =
+        Math.floor(Math.random()*99)+1;
+
+        randomNumbers.push(angka);
+
+        const div =
+        document.createElement("div");
+
+        div.classList.add("number");
+
+        div.innerText = angka;
+
+        div.addEventListener("click",()=>{
+
+            if(!div.classList.contains("selected")){
+
+                div.classList.add("selected");
+
+                selectedNumbers.push(angka);
+            }
+
+        });
+
+        gameArea.appendChild(div);
+    }
+}
+
+/* =========================
+   TIMER
+========================= */
+
+function startTimer(){
+
+    clearInterval(countdown);
+
+    timer = 30;
+
+    timerText.innerText = timer;
+
+    countdown = setInterval(()=>{
+
+        timer--;
+
+        timerText.innerText = timer;
+
+        if(timer <= 0){
+
+            clearInterval(countdown);
+
+            lives--;
+
+            livesText.innerText = lives;
+
+            result.innerHTML =
+            "⏰ WAKTU HABIS!";
+
+            result.style.color = "red";
+
+            if(lives <= 0){
+
+                gameOver();
+
+            }else{
+
+                generateNumbers();
+
+                startTimer();
+            }
+        }
+
+    },1000);
+}
+
+/* =========================
+   CEK JAWABAN
+========================= */
+
+checkBtn.addEventListener("click",()=>{
+
+    const sorted =
+    [...randomNumbers].sort((a,b)=>a-b);
+
+    let benar =
+    JSON.stringify(sorted)
+    ===
+    JSON.stringify(selectedNumbers);
+
+    if(benar){
+
+        score += 10;
+
+        level++;
+
+        scoreText.innerText = score;
+
+        levelText.innerText = level;
+
+        result.innerHTML =
+        "✅ BENAR! LEVEL NAIK";
+
+        result.style.color = "lime";
+
+    }else{
+
+        lives--;
+
+        livesText.innerText = lives;
+
+        result.innerHTML =
+        "❌ SALAH!";
+
+        result.style.color = "red";
+
+        if(lives <= 0){
+
+            gameOver();
+
+            return;
+        }
+    }
+
+    generateNumbers();
+
+    startTimer();
+});
+
+/* =========================
+   GAME OVER
+========================= */
+
+function gameOver(){
+
+    clearInterval(countdown);
+
+    gameArea.innerHTML = "";
+
+    result.innerHTML =
+    `💀 GAME OVER | SCORE : ${score}`;
+
+    result.style.color = "orange";
+
+    restartBtn.style.display =
+    "inline-block";
+}
+
+/* =========================
+   RESTART
+========================= */
+
+restartBtn.addEventListener("click",()=>{
+
+    score = 0;
+    lives = 3;
+    level = 1;
+
+    scoreText.innerText = score;
+    livesText.innerText = lives;
+    levelText.innerText = level;
+
+    result.innerHTML = "";
+
+    restartBtn.style.display = "none";
+
+    generateNumbers();
+
+    startTimer();
+});
+
+/* START GAME */
+
+generateNumbers();
+
+startTimer();
+
+/* =========================
+   LABIRIN
+========================= */
+
+const canvas =
+document.getElementById("mazeCanvas");
+
+const ctx =
+canvas.getContext("2d");
+
+const maze = [
+
+[1,1,1,1,1,1,1,1,1,1],
+[1,0,0,0,1,0,0,0,0,1],
+[1,0,1,0,1,0,1,1,0,1],
+[1,0,1,0,0,0,0,1,0,1],
+[1,0,1,1,1,1,0,1,0,1],
+[1,0,0,0,0,1,0,1,0,1],
+[1,1,1,1,0,1,0,1,0,1],
+[1,0,0,1,0,0,0,1,0,1],
+[1,0,0,0,0,1,0,0,0,1],
+[1,1,1,1,1,1,1,1,1,1]
+
+];
+
+/* PLAYER */
+
+let player = {
+
+x:1,
+y:1
+
+};
+
+/* EXIT */
+
+const exit = {
+
+x:8,
+y:8
+
+};
+
+/* DRAW */
+
+function drawMaze(){
+
+ctx.clearRect(0,0,500,500);
+
+for(let y=0;y<maze.length;y++){
+
+for(let x=0;x<maze[y].length;x++){
+
+if(maze[y][x] === 1){
+
+ctx.fillStyle = "blue";
+
+ctx.fillRect(
+x*50,
+y*50,
+50,
+50
+);
+
+}else{
+
+ctx.fillStyle = "#111";
+
+ctx.fillRect(
+x*50,
+y*50,
+50,
+50
+);
+
+}
+
+}
+
+}
+
+/* EXIT */
+
+ctx.fillStyle = "lime";
+
+ctx.fillRect(
+exit.x*50,
+exit.y*50,
+50,
+50
+);
+
+/* PLAYER */
+
+ctx.fillStyle = "yellow";
+
+ctx.beginPath();
+
+ctx.arc(
+player.x*50+25,
+player.y*50+25,
+18,
+0,
+Math.PI*2
+);
+
+ctx.fill();
+
+}
+
+/* MOVE */
+
+document.addEventListener("keydown",(e)=>{
+
+let newX = player.x;
+let newY = player.y;
+
+if(e.key === "w"){
+newY--;
+}
+
+if(e.key === "s"){
+newY++;
+}
+
+if(e.key === "a"){
+newX--;
+}
+
+if(e.key === "d"){
+newX++;
+}
+
+if(maze[newY][newX] === 0){
+
+player.x = newX;
+player.y = newY;
+
+}
+
+if(
+player.x === exit.x &&
+player.y === exit.y
+){
+
+alert("🎉 KAMU BERHASIL KELUAR LABIRIN!");
+
+player.x = 1;
+player.y = 1;
+
+}
+
+drawMaze();
+
+});
+
+/* START */
+
+drawMaze();
+
+</script>
+
+</body>
+</html>
